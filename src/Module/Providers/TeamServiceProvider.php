@@ -6,6 +6,8 @@ use Illuminate\Support\ServiceProvider;
 use RefinedDigital\Team\Commands\Install;
 use RefinedDigital\Team\Module\Models\Team;
 use RefinedDigital\CMS\Modules\Core\Aggregates\CustomModuleAggregate;
+use RefinedDigital\CMS\Modules\Core\Aggregates\ModuleAggregate;
+use RefinedDigital\CMS\Modules\Core\Aggregates\RouteAggregate;
 use RefinedDigital\CMS\Modules\Core\Aggregates\PackageAggregate;
 
 class TeamServiceProvider extends ServiceProvider
@@ -54,15 +56,27 @@ class TeamServiceProvider extends ServiceProvider
             'activeFor' => ['team'],
         ];
 
-        app(CustomModuleAggregate::class)
-            ->add(
-                name: 'team',
-                routes: __DIR__.'/../Http/routes.php',
-                menuConfig: $config,
-                model: Team::class,
-                basePage: config('team.baseUrl', 'team'),
-                custom: false
-            );
+        // no baseUrl means the site has no team detail pages, so the members get no
+        // urls (sitemap, search). Configs published before 1.2.0 don't have the key
+        $baseUrl = config('team.baseUrl');
+
+        if ($baseUrl) {
+            app(CustomModuleAggregate::class)
+                ->add(
+                    name: 'team',
+                    routes: __DIR__.'/../Http/routes.php',
+                    menuConfig: $config,
+                    model: Team::class,
+                    basePage: $baseUrl,
+                    custom: false
+                );
+        } else {
+            app(RouteAggregate::class)
+                ->addRouteFile('team', __DIR__.'/../Http/routes.php');
+
+            app(ModuleAggregate::class)
+                ->addMenuItem($config);
+        }
 
         app(PackageAggregate::class)
             ->addPackage('Team', [

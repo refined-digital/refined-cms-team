@@ -11,8 +11,9 @@ return [
 
     'details_template_id' => '__ID__',
 
-    // the page the team details live under, used for the urls and the xml sitemap
-    'baseUrl' => 'team',
+    // the page the team details live under, used for the urls and the xml sitemap.
+    // null when the site has no team detail pages. The installer sets it to 'team'
+    'baseUrl' => null,
 
     'content' => true,
 

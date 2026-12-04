@@ -73,6 +73,10 @@ class Install extends Command
             '--tag' => 'team',
         ]);
 
+        // a fresh install gets the team details template, so its members get urls
+        $configFile = config_path('team.php');
+        file_put_contents($configFile, str_replace("'baseUrl' => null", "'baseUrl' => 'team'", file_get_contents($configFile)));
+
         // grab the team details template id
         $template = \DB::table('templates')
                         ->whereName('Team Details')
